@@ -238,5 +238,5 @@ CREATE UNIQUE INDEX idx_daily_revenue_date ON daily_revenue (order_date);
 - [PostgreSQL Materialized Views Documentation](https://www.postgresql.org/docs/current/rules-materializedviews.html)
 - [NestJS Documentation](https://docs.nestjs.com/)
 - [TypeORM Documentation](https://typeorm.io/)
-
+- [Caching Layer in Postgres](https://neon.com/guides/caching-with-materialized-views)
 ---
