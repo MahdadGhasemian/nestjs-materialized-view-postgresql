@@ -48,8 +48,10 @@ src/
 │   │   ├── create-order.dto.ts
 │   │   ├── get-order.dto.ts
 │   │   └── get-revenue.dto.ts
-│   ├── entities/               # Database entities
-│   │   ├── order.entity.ts     # Order table definition
+│   ├── entities/                 # TypeORM entities
+│   │   └── order.entity.ts
+│   ├── migrations/               # Database migrations
+│   │   └── 1680000000001-CreateDailyRevenueView.ts     # Order table definition
 │   │   └── daily-revenue.entity.ts  # Materialized view definition
 │   ├── orders.controller.ts    # Order endpoints
 │   ├── orders.module.ts        # Order module definition
@@ -62,6 +64,56 @@ src/
 ```
 
 ---
+
+## 📊 Materialized View Migration
+
+This project includes a TypeORM migration that creates a materialized view for efficient daily revenue reporting. The migration is located at `src/migrations/1680000000001-CreateDailyRevenueView.ts`.
+
+### Migration Details
+
+The migration creates a materialized view called `daily_revenue` that:
+- Groups orders by date
+- Calculates the total revenue for each day
+- Creates an index on the `order_date` column for faster queries
+
+```sql
+CREATE MATERIALIZED VIEW daily_revenue AS
+SELECT
+  DATE(created_at) AS order_date,
+  SUM(total_price) AS total_revenue
+FROM orders
+GROUP BY DATE(created_at);
+
+-- Create index for efficient refresh and querying
+CREATE UNIQUE INDEX daily_revenue_order_date_idx ON daily_revenue(order_date);
+```
+
+### Key Features of the Implementation
+
+1. **Efficient Aggregation**
+   - Pre-computes daily revenue totals
+   - Reduces query execution time for repetitive analytics
+
+2. **Optimized Performance**
+   - Uses a unique index on `order_date` for faster lookups
+   - Enables concurrent refreshes of the materialized view
+
+3. **Maintenance**
+   - The migration includes a `down` method for clean rollback
+   - The view can be refreshed using the provided service methods
+
+### How to Use
+
+1. **Run Migrations**
+   ```bash
+   npm run typeorm migration:run
+   ```
+
+2. **Refresh the View**
+   ```typescript
+   // Manually refresh the materialized view
+   await this.orderRepository.query('REFRESH MATERIALIZED VIEW CONCURRENTLY daily_revenue');
+   ```
 
 ## 🚀 Getting Started
 
